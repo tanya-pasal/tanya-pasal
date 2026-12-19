@@ -151,7 +151,7 @@ Angka di tabel ini adalah target awal tim, bukan hasil ukur; sesuaikan setelah b
 | Keamanan | API key hanya di environment variable; rate limit per IP di `/api/chat` |
 | Privasi | Pertanyaan pengguna dicatat tanpa data identitas; tidak ada login. **Input ke free tier penyedia LLM dipakai untuk melatih model mereka — ini dinyatakan terbuka di README** |
 | Reproducibility | `make eval-cepat` menghasilkan skor identik untuk data yang sama, karena tidak melibatkan LLM sama sekali. `make ingest` membangun ulang Postgres dan Qdrant dari nol |
-| Keterbatasan perangkat | Laptop pengembangan RAM 8 GB tanpa GPU. Postgres + Qdrant + backend + server embedding + `next dev` tidak muat bersamaan; ingest dijalankan saat layanan lain dimatikan |
+| Keterbatasan perangkat | Laptop pengembangan RAM 8 GB tanpa GPU, terbagi dua kantong: perkakas Windows memakai RAM host langsung, sedangkan container (Postgres, Qdrant, server embedding) dibatasi VM WSL2 Docker Desktop yang secara default dapat separuh RAM host — terukur 3.783 MB. Dengan jatah itu Postgres + Qdrant + bge-m3 tidak muat bersamaan; ingest dijalankan saat layanan lain dimatikan |
 | Kualitas kode | Test unit untuk normalisasi teks, parser, retrieval, dan parser sitasi; CI menjalankan lint + test di setiap PR |
 | Kepatuhan | Hanya memakai dokumen peraturan publik; menghormati robots.txt dan ketentuan situs sumber |
 
@@ -162,6 +162,8 @@ Backend Go menangani semua permintaan pengguna; Python hanya berjalan offline un
 Hybrid search mengambil BM25 dari PostgreSQL dan vektor dari Qdrant, lalu menggabungkannya. `make eval-penuh` memanggil `/api/chat` yang sama dengan yang dipakai pengguna, jadi skornya mencerminkan sistem yang di-deploy; `make eval-cepat` memanggil `/api/retrieve` supaya bisa mengukur retrieval tanpa kuota LLM.
 
 **Prinsip infrastruktur: laptop adalah sumber kebenaran, cloud sekadar pajangan yang bisa dibuang.** Dengan anggaran Rp0, risikonya bukan tagihan membengkak melainkan free tier yang diam-diam mati, tidur, atau kedaluwarsa. Karena itu Postgres dan Qdrant di cloud harus bisa dibangun ulang sepenuhnya dengan satu `make ingest` dari PDF di `data/raw`.
+
+Konsekuensi praktisnya di `docker-compose.yml`: **data Postgres dan Qdrant disimpan di named volume Docker, bukan bind mount ke direktori repo.** Repo ada di filesystem Windows dan container ada di VM WSL2, jadi bind mount menembus batas VM dan jauh lebih lambat (terukur 34 MB/s lewat `/mnt/c` versus 637 MB/s di dalam VM). Named volume juga lebih jujur terhadap prinsip di atas: datanya memang boleh hilang.
 
 | Lapisan | Pilihan | Catatan |
 | --- | --- | --- |

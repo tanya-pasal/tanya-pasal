@@ -78,7 +78,16 @@ make dev-frontend  # next dev
 
 Sebelum menyatakan tugas selesai: jalankan `make lint` dan `make test`, dan pastikan keduanya lulus.
 
-**Catatan RAM.** Laptop pengembangan punya RAM 8 GB. Postgres + Qdrant + backend + server embedding + `next dev` **tidak muat bersamaan**. `make ingest` dijalankan saat layanan lain dimatikan, dan `make up` tidak menyalakan server embedding.
+**Catatan RAM.** Laptop pengembangan punya RAM 8 GB, tetapi terbagi **dua kantong terpisah**, bukan satu kolam 8 GB:
+
+- **Perkakas Windows** (Go, Node, Python, `next dev`) memakai RAM host langsung. Pengembangan dilakukan dari PowerShell atau Git Bash di Windows, bukan dari dalam WSL.
+- **Container** (Postgres, Qdrant, server embedding) jalan di dalam VM WSL2 milik Docker Desktop, yang secara default dibatasi separuh RAM host — terukur **3.783 MB**.
+
+Semua distro WSL2 berbagi satu VM dengan satu batas memori, jadi distro yang tidak dipakai sebaiknya dimatikan (`wsl --shutdown`) supaya jatahnya tidak terbagi dengan Docker. Jatahnya bisa dinaikkan lewat `.wslconfig`, tapi itu mengurangi sisa untuk Windows dan VS Code — coba dulu, jangan diasumsikan.
+
+Dengan 3,7 GB, Postgres + Qdrant + bge-m3 **tidak muat bersamaan**. `make ingest` dijalankan saat layanan lain dimatikan, dan `make up` tidak menyalakan server embedding.
+
+**Data Postgres dan Qdrant pakai named volume Docker, bukan bind mount ke direktori repo.** Named volume disimpan di disk VM WSL sehingga jauh lebih cepat daripada menembus `/mnt/c`, dan ini sejalan dengan prinsip bahwa database boleh hilang: pemulihannya `make ingest`, bukan backup.
 
 **`make ingest` wajib bisa menarget database mana pun lewat env var** (`DATABASE_URL`, `QDRANT_URL`), bukan hanya localhost. Postgres dan Qdrant diperlakukan sebagai data yang boleh hilang: kalau free tier mati, tidur, atau kedaluwarsa, pemulihannya adalah menjalankan ulang ingest dari `data/raw`, bukan memulihkan backup. Itu sebabnya idempotensi ingest adalah syarat pemulihan, bukan sekadar kerapian.
 
