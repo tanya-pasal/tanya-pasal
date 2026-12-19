@@ -1,0 +1,24 @@
+# Akhiran baris: LF di repo dan di working tree, apa pun sistem operasinya.
+# Ini menimpa core.autocrlf, yang di mesin Windows bikin git memperingatkan
+# "LF will be replaced by CRLF" tiap kali menyentuh file teks, dan bikin diff
+# palsu antar mesin anggota tim.
+* text=auto eol=lf
+
+# Skrip shell dan Makefile wajib LF — CRLF bikin bash dan make gagal.
+*.sh        text eol=lf
+Makefile    text eol=lf
+*.mk        text eol=lf
+Dockerfile  text eol=lf
+
+# Batch Windows wajib CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Biner: jangan pernah diotak-atik.
+*.pdf  binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.ico  binary
+*.gz   binary
+*.zip  binary
