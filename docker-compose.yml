@@ -1,0 +1,72 @@
+# Stack lokal tanya-pasal: PostgreSQL + Qdrant.
+#
+# Server embedding (bge-m3) SENGAJA tidak ada di sini. Container jalan di VM
+# WSL2 yang jatah memorinya 3,7 GB, dan Postgres + Qdrant + bge-m3 tidak muat
+# bersamaan. Server embedding dijalankan terpisah lewat EMBEDDING_URL, dan
+# `make ingest` dijalankan saat layanan di sini dimatikan. Lihat AGENTS.md.
+#
+# Backend Go juga belum ada di sini karena kodenya belum ditulis.
+
+name: tanya-pasal
+
+services:
+  postgres:
+    # Postgres 17, bukan 18 atau 19 yang sudah rilis. Alasannya kompatibilitas
+    # dengan penyedia terkelola: PRD menargetkan Neon free tier untuk produksi,
+    # dan penyedia terkelola biasanya tertinggal beberapa versi mayor dari
+    # rilis upstream. Versi lokal harus sama dengan target deploy supaya
+    # migrasi tidak lulus di lokal lalu gagal di Neon. Naikkan setelah versi
+    # yang didukung Neon dipastikan.
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-tanyapasal}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tanyapasal}
+      POSTGRES_DB: ${POSTGRES_DB:-tanyapasal}
+    ports:
+      # Terikat ke loopback saja. Saat demo, laptop ini dibuka ke publik lewat
+      # tunnel; database tidak boleh ikut terekspos.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # Named volume, bukan bind mount ke direktori repo. Repo ada di
+      # filesystem Windows dan container ada di VM WSL2, jadi bind mount
+      # menembus batas VM: terukur 34 MB/s versus 637 MB/s di dalam VM.
+      - pgdata:/var/lib/postgresql/data
+    command:
+      # Disetel untuk RAM sempit, bukan default yang mengasumsikan server
+      # lapang. Korpusnya cuma beberapa ribu pasal.
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - work_mem=16MB
+      - -c
+      - maintenance_work_mem=64MB
+      - -c
+      - max_connections=50
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tanyapasal} -d ${POSTGRES_DB:-tanyapasal}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.4
+    ports:
+      - "127.0.0.1:${QDRANT_PORT:-6333}:6333"
+      # 6334 adalah gRPC, yang dipakai client Qdrant resmi untuk Go.
+      - "127.0.0.1:${QDRANT_GRPC_PORT:-6334}:6334"
+    volumes:
+      - qdrantdata:/qdrant/storage
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333'"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+volumes:
+  pgdata:
+  qdrantdata:
