@@ -34,4 +34,5 @@ go.work.sum
 # .vscode/
 
 # raw data
-data/raw/*
+data/raw/
+
