@@ -67,6 +67,30 @@ services:
       retries: 12
       start_period: 10s
 
+  # Tidak dinyalakan oleh `make up` karena ada di profile "tools": ini
+  # perkakas sekali-jalan, bukan layanan. Dijalankan lewat `make migrate`.
+  #
+  # golang-migrate dipakai lewat image resmi supaya tidak ada binary yang
+  # harus dipasang di mesin tiap anggota tim dan tidak ada yang masuk go.mod.
+  migrate:
+    image: migrate/migrate:v4.20.1
+    profiles: ["tools"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      # Bind mount, bukan named volume. Isinya dua file SQL kecil yang dibaca
+      # sekali, jadi penalti menembus /mnt/c tidak relevan di sini, sementara
+      # migrasi memang harus dibaca dari working tree.
+      - ./db/migrations:/migrations:ro
+    # Path dan URL ditulis di sini, bukan sebagai argumen `make`, supaya Git
+    # Bash tidak mengubah /migrations menjadi path Windows (konversi MSYS).
+    # Override MIGRATE_DATABASE_URL untuk menarget Neon.
+    entrypoint:
+      - migrate
+      - -path=/migrations
+      - -database=${MIGRATE_DATABASE_URL:-postgres://tanyapasal:tanyapasal@postgres:5432/tanyapasal?sslmode=disable}
+
 volumes:
   pgdata:
   qdrantdata:
