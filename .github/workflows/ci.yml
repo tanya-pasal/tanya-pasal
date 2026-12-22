@@ -33,7 +33,7 @@ jobs:
         id: deteksi
         run: if [ -f pyproject.toml ]; then echo "ada=true" >> "$GITHUB_OUTPUT"; fi
       - if: steps.deteksi.outputs.ada == 'true'
-        uses: astral-sh/setup-uv@v10
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.12"
       - if: steps.deteksi.outputs.ada == 'true'
