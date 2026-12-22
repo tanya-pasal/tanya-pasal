@@ -79,7 +79,7 @@ fetch-data:
 ifeq ($(wildcard ingest/pipeline.py),)
 ingest:
 	@echo GAGAL: ingest/pipeline.py belum ada. Target ini aktif setelah pipeline ingest dibuat.
-	@exit 1
+	@exit 2
 else
 ingest:
 	$(UV) run python -m ingest.pipeline
@@ -92,7 +92,7 @@ test: test-go test-py
 ifeq ($(wildcard backend/go.mod),)
 test-go:
 	@echo GAGAL: backend/go.mod belum ada. Target ini aktif setelah backend Go dibuat.
-	@exit 1
+	@exit 2
 else
 test-go:
 	go test -C backend ./...
@@ -101,7 +101,7 @@ endif
 ifeq ($(wildcard pyproject.toml),)
 test-py:
 	@echo GAGAL: pyproject.toml belum ada. Target ini aktif setelah proyek Python dibuat.
-	@exit 1
+	@exit 2
 else
 test-py:
 	$(UV) run pytest
@@ -114,7 +114,7 @@ lint: lint-go lint-py
 ifeq ($(wildcard backend/go.mod),)
 lint-go:
 	@echo GAGAL: backend/go.mod belum ada. Target ini aktif setelah backend Go dibuat.
-	@exit 1
+	@exit 2
 else
 lint-go:
 	go run -C backend github.com/golangci/golangci-lint/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION) run ./...
@@ -123,7 +123,7 @@ endif
 ifeq ($(wildcard pyproject.toml),)
 lint-py:
 	@echo GAGAL: pyproject.toml belum ada. Target ini aktif setelah proyek Python dibuat.
-	@exit 1
+	@exit 2
 else
 lint-py:
 	$(UV) run ruff check .
@@ -135,10 +135,10 @@ endif
 ifeq ($(wildcard eval/run_eval.py),)
 eval-cepat:
 	@echo GAGAL: eval/run_eval.py belum ada. Target ini aktif setelah harness evaluasi dibuat.
-	@exit 1
+	@exit 2
 eval-penuh:
 	@echo GAGAL: eval/run_eval.py belum ada. Target ini aktif setelah harness evaluasi dibuat.
-	@exit 1
+	@exit 2
 else
 eval-cepat:
 	$(UV) run python eval/run_eval.py --mode cepat
@@ -151,7 +151,7 @@ endif
 ifeq ($(wildcard frontend/package.json),)
 dev-frontend:
 	@echo GAGAL: frontend/package.json belum ada. Target ini aktif setelah frontend dibuat.
-	@exit 1
+	@exit 2
 else
 dev-frontend:
 	npm --prefix frontend run dev
