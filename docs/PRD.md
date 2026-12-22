@@ -4,6 +4,7 @@ Dec 19, 2026 · @Hudza
 Revisi 1 (19 Des 2026): cakupan dan infrastruktur dirombak setelah pemeriksaan dokumen sumber.
 Revisi 2 (19 Des 2026): arsitektur evaluasi, tata bahasa `pasal_id`, dan cakupan Cipta Kerja difinalkan. Lihat "Catatan revisi".
 Revisi 3 (22 Des 2026): proyek dikerjakan sendiri; jadwal dan review disesuaikan untuk kerja solo. Lihat "Catatan revisi".
+Revisi 4 (22 Des 2026): eksperimen v2 dipangkas jadi 2 dan deploy cloud ditunda sampai gate v1 lulus. Lihat "Catatan revisi".
 
 ## Ringkasan
 
@@ -221,9 +222,9 @@ Metrik dipisah menurut lapisan yang diujinya, bukan sekadar menurut biaya:
 
 Catatan penting soal perbandingan: "sitasi hanya menunjuk id yang ada di konteks retrieval" **bukan metrik** — itu invarian yang ditegakkan kode dan diuji di unit test. Akibatnya target ≥ 0,90 untuk akurasi sitasi kini berarti hal yang lebih sempit daripada di PRD versi awal, dan angkanya tidak bisa dibandingkan dengan tafsir lama. Karena belum ada baseline, ini tidak merugikan apa pun.
 
-`eval-cepat` dijalankan sesering mungkin; hasilnya identik untuk data yang sama. `eval-penuh` hanya di gate minggu 4 dan minggu 8 serta pada 4 eksperimen yang dilaporkan.
+`eval-cepat` dijalankan sesering mungkin; hasilnya identik untuk data yang sama. `eval-penuh` hanya di gate v1 dan gate v2 serta pada 2 eksperimen yang dilaporkan.
 
-**Eksperimen yang dilaporkan:** chunk ukuran tetap vs per pasal; vektor saja vs hybrid; tanpa vs dengan reranker; v1 vs v2. Setiap eksperimen memakai test set dan model yang sama, dan hasilnya disimpan di `eval/results/`.
+**Eksperimen yang dilaporkan:** vektor saja vs hybrid; tanpa vs dengan reranker. Perbandingan v1 vs v2 dilaporkan dari hasil gate, bukan dihitung sebagai eksperimen tambahan. Setiap eksperimen memakai test set dan model yang sama, dan hasilnya disimpan di `eval/results/`.
 
 ## Timeline dan pengerjaan solo
 
@@ -255,7 +256,7 @@ Review PR berpasangan diganti self-review dan CI (`make lint` dan `make test`) s
 | Relasi "mengubah/mencabut" sulit diekstrak otomatis | Status pasal salah | Disemai dari blok "STATUS PERATURAN" di halaman detail BPK; jumlahnya kecil dan terkendali |
 | Jawaban terdengar seperti nasihat hukum | Risiko etis dan reputasi | Disclaimer permanen; prompt melarang saran kasus pribadi; tolak bila tidak ada dasar |
 | **Free tier mati, tidur, atau kedaluwarsa** | Demo hilang sebelum wawancara | Laptop sebagai sumber kebenaran; pemulihan lewat `make ingest`. Render Postgres dan Oracle Cloud ditolak beserta alasannya |
-| **Kuota LLM judge habis** | Eksperimen tidak bisa dilaporkan | Eval dipisah dua mode; judge hanya di gate dan 4 eksperimen |
+| **Kuota LLM judge habis** | Eksperimen tidak bisa dilaporkan | Eval dipisah dua mode; judge hanya di gate dan 2 eksperimen |
 | **Cold start HF Space saat demo** | Query pertama 30–60 detik di depan pewawancara | Ritual pemanasan sebelum presentasi; saat wawancara jalankan bge-m3 di laptop lewat `EMBEDDING_URL` |
 | **SSE di-buffer oleh tunnel atau free tier** | Target token pertama dan demo streaming gugur diam-diam | Diuji di minggu 1, bukan ditemukan di minggu 8 |
 | **Test set ditulis dari aturan yang sudah dicabut** | Sistem diukur terhadap jawaban yang salah | `jawaban_acuan` wajib ditelusuri ke pasal di UU 27/2026 |
@@ -266,7 +267,7 @@ Review PR berpasangan diganti self-review dan CI (`make lint` dan `make test`) s
 
 - [x] **LLM mana untuk generate dan mana untuk judge?** API penyedia, condong Gemini via AI Studio: satu penyedia menyediakan dua kelas model sekaligus, satu API key, satu SDK resmi. Batas free tier harus dipastikan dari konsol proyek sendiri — laporan pihak ketiga saling bertentangan dan tidak bisa dipakai. Key belum dibuat.
 - [x] **Embedding self-host atau API?** Self-host bge-m3 dense head, dipanggil lewat HTTP dari env var. Konsekuensi yang diterima: cold start pada query pertama setelah idle.
-- [x] **Di mana deploy?** Bukan VPS. Vercel + Neon + Qdrant Cloud + HF Space + container gratis, dengan laptop sebagai sumber kebenaran.
+- [x] **Di mana deploy?** Bukan VPS. Target akhirnya Vercel + Neon + Qdrant Cloud + HF Space + container gratis, dengan laptop sebagai sumber kebenaran. **Ditunda sampai gate v1 lulus** (Revisi 4); selama pengembangan dan demo awal cukup laptop + tunnel.
 - [x] **Berapa dokumen yang masuk cakupan v1?** Empat, lihat "Cakupan dokumen". UU 6/2023 dipotong ke Pasal 80–81.
 - [x] **Perlu halaman "tentang"?** Tidak. README yang mengurus bagian ini: rekaman demo, tabel evaluasi, diagram arsitektur, dan perbandingan dengan chatbot umum.
 
@@ -303,3 +304,8 @@ Review PR berpasangan diganti self-review dan CI (`make lint` dan `make test`) s
 3. **Verifikasi teks UU 27/2026 dan penulisan `jawaban_acuan` test set digabung dalam satu lintasan baca** supaya pekerjaan baca yang tadinya dipegang dua orang tidak diulang.
 4. **Test set ditulis bertahap** (25–30 pertanyaan dulu untuk baseline, lalu dilengkapi sampai 100). Jumlah akhir tetap 100; ini urutan pengerjaan, bukan pengurangan cakupan.
 5. **Review PR berpasangan diganti self-review + CI wajib lolos** sebelum merge.
+
+**Revisi 4 (22 Des 2026)** — penyesuaian scope untuk pengerjaan solo:
+
+1. **Eksperimen yang dilaporkan dipangkas dari 4 jadi 2:** vektor saja vs hybrid, dan tanpa vs dengan reranker. Perbandingan v1 vs v2 tetap dilaporkan dari hasil gate.
+2. **Deploy cloud ditunda sampai gate v1 lulus.** Selama pengembangan dan demo awal cukup laptop + tunnel; target deploy akhir tidak berubah.

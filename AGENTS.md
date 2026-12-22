@@ -232,7 +232,7 @@ Karena itu penanganannya dibedakan menurut seberapa penting dokumennya harus ben
   | `eval-penuh` | faithfulness, answer relevancy, akurasi sitasi, akurasi pernyataan status | `/api/chat` | Ya |
   | unit test | sitasi hanya menunjuk id yang ada di konteks | — | Tidak |
 
-  `eval-cepat` dijalankan sesering mungkin; hasilnya identik untuk data yang sama karena tidak melibatkan LLM sama sekali. `eval-penuh` hanya di gate minggu 4 dan minggu 8 serta pada 4 eksperimen yang dilaporkan, karena itulah yang menghabiskan kuota free tier.
+  `eval-cepat` dijalankan sesering mungkin; hasilnya identik untuk data yang sama karena tidak melibatkan LLM sama sekali. `eval-penuh` hanya di gate v1 dan gate v2 serta pada 2 eksperimen yang dilaporkan (vektor saja vs hybrid; tanpa vs dengan reranker), karena itulah yang menghabiskan kuota free tier.
 
 ## Alur kerja Git
 
