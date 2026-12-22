@@ -40,9 +40,7 @@ def baca_manifest(path: Path) -> list[dict[str, str]]:
         baris = list(csv.DictReader(f))
     kurang = [b for b in baris if not b.get("id") or not b.get("url_pdf")]
     if kurang:
-        raise SystemExit(
-            f"GAGAL: {len(kurang)} baris di manifest tidak punya id atau url_pdf."
-        )
+        raise SystemExit(f"GAGAL: {len(kurang)} baris di manifest tidak punya id atau url_pdf.")
     return baris
 
 
