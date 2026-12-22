@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Deteksi backend Go
+        id: deteksi
+        run: if [ -f backend/go.mod ]; then echo "ada=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.deteksi.outputs.ada == 'true'
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: backend/go.mod
+      - if: steps.deteksi.outputs.ada == 'true'
+        run: make lint-go
+      - if: steps.deteksi.outputs.ada == 'true'
+        run: make test-go
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Deteksi proyek Python
+        id: deteksi
+        run: if [ -f pyproject.toml ]; then echo "ada=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.deteksi.outputs.ada == 'true'
+        uses: astral-sh/setup-uv@v10
+        with:
+          python-version: "3.12"
+      - if: steps.deteksi.outputs.ada == 'true'
+        run: make lint-py
+      - if: steps.deteksi.outputs.ada == 'true'
+        run: make test-py
