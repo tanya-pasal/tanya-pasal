@@ -14,7 +14,7 @@ COMPOSE ?= docker compose
 UV ?= uv
 POSTGRES_USER ?= tanyapasal
 POSTGRES_DB ?= tanyapasal
-GOLANGCI_LINT_VERSION ?= v1.64.8
+GOLANGCI_LINT_VERSION ?= v2.16.0
 
 .PHONY: help up down logs ps psql migrate migrate-down migrate-version \
 	    fetch-data ingest test test-go test-py lint lint-go lint-py \
@@ -117,7 +117,7 @@ lint-go:
 	@exit 2
 else
 lint-go:
-	go run -C backend github.com/golangci/golangci-lint/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION) run ./...
+	go run -C backend github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION) run ./...
 endif
 
 ifeq ($(wildcard pyproject.toml),)
