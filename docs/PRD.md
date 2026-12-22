@@ -3,10 +3,11 @@
 Dec 19, 2026 · @Hudza
 Revisi 1 (19 Des 2026): cakupan dan infrastruktur dirombak setelah pemeriksaan dokumen sumber.
 Revisi 2 (19 Des 2026): arsitektur evaluasi, tata bahasa `pasal_id`, dan cakupan Cipta Kerja difinalkan. Lihat "Catatan revisi".
+Revisi 3 (22 Des 2026): proyek dikerjakan sendiri; jadwal dan review disesuaikan untuk kerja solo. Lihat "Catatan revisi".
 
 ## Ringkasan
 
-tanya-pasal adalah aplikasi tanya-jawab berbasis RAG yang menjawab pertanyaan tentang peraturan ketenagakerjaan Indonesia, dengan setiap jawaban merujuk ke pasal sumbernya. Proyek ini adalah portofolio dua orang fresh graduate, ditargetkan selesai dalam 8 minggu dan bisa didemokan lewat link.
+tanya-pasal adalah aplikasi tanya-jawab berbasis RAG yang menjawab pertanyaan tentang peraturan ketenagakerjaan Indonesia, dengan setiap jawaban merujuk ke pasal sumbernya. Proyek ini adalah portofolio yang dikerjakan sendiri, ditargetkan selesai dalam 8 minggu dan bisa didemokan lewat link.
 
 Masalahnya: pekerja dan HR sering bertanya soal pesangon, PKWT, atau cuti, tetapi aturannya tersebar di UU, PP, dan Permenaker yang saling merujuk dan sebagian sudah diubah atau dicabut. Chatbot umum sering menjawab tanpa dasar pasal atau memakai versi aturan yang sudah tidak berlaku.
 
@@ -224,17 +225,24 @@ Catatan penting soal perbandingan: "sitasi hanya menunjuk id yang ada di konteks
 
 **Eksperimen yang dilaporkan:** chunk ukuran tetap vs per pasal; vektor saja vs hybrid; tanpa vs dengan reranker; v1 vs v2. Setiap eksperimen memakai test set dan model yang sama, dan hasilnya disimpan di `eval/results/`.
 
-## Timeline dan pembagian kerja
+## Timeline dan pengerjaan solo
 
-Orang A memegang data dan retrieval, orang B memegang aplikasi dan evaluasi; v1 harus lolos gate di akhir minggu 4 sebelum fitur v2 dimulai.
+Proyek dikerjakan sendiri. Kontrak API (`/api/chat`, `/api/pasal/{id}`, `/api/retrieve`), skema database, dan tata bahasa `pasal_id` termasuk daftar putih suffix sudah dibekukan di repo. Karena waktu yang tersedia tiap minggu tidak menentu, progres diukur dengan gate/deliverable, bukan minggu kalender; target 8 minggu tetap dipertahankan sebagai arah, bukan kontrak. Gate v1 harus lulus sebelum fitur v2 dimulai.
 
-Di minggu 1, keduanya menyepakati kontrak API (`/api/chat`, `/api/pasal/{id}`, `/api/retrieve`), skema database, dan tata bahasa `pasal_id` termasuk daftar putih suffix, supaya bisa bekerja paralel. Setiap PR di-review oleh orang yang lain.
+Pekerjaan besar yang tadinya bisa dibagi ke dua orang kini dikerjakan berurutan, dengan satu penghematan penting:
 
-Tiga pekerjaan yang harus punya tempat eksplisit di jadwal, karena sebelumnya tidak pernah ditaruh di minggu mana pun:
+- **Satu lintasan baca UU 27/2026** dipakai untuk verifikasi manual teks (62 penanda ayat dan 89 digit-O, dikunci sebagai fixture) sekaligus bahan penulisan `jawaban_acuan` test set. Keduanya tidak diulang dua kali.
+- **Test set ditulis bertahap:** 25–30 pertanyaan lebih dulu supaya baseline `eval-cepat` bisa diukur, lalu dilengkapi sampai 100. Test set akhirnya tetap 100 pertanyaan; ini urutan pengerjaan, bukan pengurangan cakupan, dan tetap tidak boleh diubah untuk menaikkan skor.
+- **Pembuatan API key penyedia LLM sedini mungkin (target minggu 1).** Belum ada per 19 Des 2026. Jalur LLM di-stub sampai key tersedia; `make eval-penuh` di gate v1 bergantung padanya.
 
-- **Penulisan 100 pertanyaan test set: minggu 1–2, orang B.** Setiap `jawaban_acuan` ditelusuri tangan ke pasal di UU 27/2026. Ini pekerjaan besar yang tidak bisa diparalelkan dan semua metrik bergantung padanya.
-- **Verifikasi manual teks UU 27/2026: minggu 1–2, orang A.** 62 penanda ayat dan 89 digit-O diperiksa dengan daftar periksa, lalu dikunci sebagai fixture.
-- **Pembuatan API key penyedia LLM: minggu 1.** Belum ada per 19 Des 2026. Jalur LLM di-stub sampai key tersedia; `make eval-penuh` di gate minggu 4 bergantung padanya.
+Urutan gate:
+
+1. Parser + normalisasi UU 27/2026: himpunan nomor pasal 1–313 lengkap dan fixture terkunci.
+2. Ingest + retrieval + `/api/retrieve` + `make eval-cepat`: baseline keluar angka.
+3. Gate v1: `/api/chat` streaming dengan sitasi dan pernyataan status, frontend bisa didemokan, `eval-cepat` dan `eval-penuh` terukur.
+4. v2 dimulai hanya setelah gate v1 lulus.
+
+Review PR berpasangan diganti self-review dan CI (`make lint` dan `make test`) sebagai gerbang wajib sebelum merge.
 
 ## Risiko dan pertanyaan terbuka
 
@@ -252,7 +260,7 @@ Tiga pekerjaan yang harus punya tempat eksplisit di jadwal, karena sebelumnya ti
 | **SSE di-buffer oleh tunnel atau free tier** | Target token pertama dan demo streaming gugur diam-diam | Diuji di minggu 1, bukan ditemukan di minggu 8 |
 | **Test set ditulis dari aturan yang sudah dicabut** | Sistem diukur terhadap jawaban yang salah | `jawaban_acuan` wajib ditelusuri ke pasal di UU 27/2026 |
 | Scope creep | Proyek tidak selesai | v1 dikunci di minggu 4; fitur baru masuk backlog v2 atau v3 |
-| Pembagian kerja tidak seimbang | Satu orang menunggu yang lain | Kontrak API, skema DB, dan tata bahasa id disepakati di minggu 1; review PR bergantian |
+| **Waktu pengerjaan tidak menentu** (proyek solo) | Progres tersendat tanpa terlihat | Progres diukur per gate/deliverable, bukan kalender; test set bertahap agar baseline cepat terukur; v2 dipangkas lebih dulu bila waktu mepet |
 
 **Pertanyaan terbuka — semuanya sudah dijawab 19 Des 2026**
 
@@ -287,3 +295,11 @@ Tiga pekerjaan yang harus punya tempat eksplisit di jadwal, karena sebelumnya ti
 8. **Dua kosakata status diakui berbeda:** empat nilai di tingkat peraturan mengikuti BPK, tiga nilai di tingkat pasal.
 9. **Ambang penolakan dipindah ke skor mentah per jalur**, bukan skor RRF, plus kalibrasi dengan subset terpisah.
 10. **Tiga pekerjaan diberi tempat di jadwal**: penulisan test set, verifikasi manual UU 27/2026, dan pembuatan API key.
+
+**Revisi 3 (22 Des 2026)** — proyek dikerjakan sendiri, bukan oleh dua orang:
+
+1. **Pembagian Orang A/B dihapus**; bagian "Timeline dan pembagian kerja" diganti "Timeline dan pengerjaan solo".
+2. **Jadwal berbasis gate/deliverable**, bukan minggu kalender, karena waktu pengerjaan tidak menentu. Target 8 minggu tetap sebagai arah.
+3. **Verifikasi teks UU 27/2026 dan penulisan `jawaban_acuan` test set digabung dalam satu lintasan baca** supaya pekerjaan baca yang tadinya dipegang dua orang tidak diulang.
+4. **Test set ditulis bertahap** (25–30 pertanyaan dulu untuk baseline, lalu dilengkapi sampai 100). Jumlah akhir tetap 100; ini urutan pengerjaan, bukan pengurangan cakupan.
+5. **Review PR berpasangan diganti self-review + CI wajib lolos** sebelum merge.
