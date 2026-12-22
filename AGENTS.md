@@ -55,10 +55,13 @@ eval/
 frontend/
 db/migrations/         migrasi SQL (sumber kebenaran skema)
 docs/                  PRD, catatan arsitektur, hasil eksperimen
+scripts/               perkakas sekali-jalan yang dipanggil Makefile
 data/manifest.csv      daftar dokumen korpus + sumber resmi
-data/raw/              PDF peraturan mentah (di-ignore git)
+data/raw/              PDF peraturan mentah, dinamai `<id>.pdf` mengikuti kolom
+                       `id` di manifest, bukan nama asli dari server (di-ignore git)
 docker-compose.yml
 Makefile
+.env.example
 ```
 
 ## Perintah
@@ -66,17 +69,37 @@ Makefile
 Semua perintah dijalankan dari root repo lewat `make`. Kalau target belum ada, buat di `Makefile`, jangan menjalankan perintah panjang secara manual.
 
 ```
-make up            # docker compose up: postgres, qdrant, backend
-make migrate       # jalankan migrasi db/migrations
-make ingest        # jalankan pipeline ingest untuk semua PDF di data/raw
-make test          # go test ./... + pytest
-make lint          # golangci-lint + ruff
-make eval-cepat    # 4 metrik deterministik lewat /api/retrieve, tanpa LLM
-make eval-penuh    # eval-cepat + 4 metrik berbasis jawaban lewat /api/chat
-make dev-frontend  # next dev
+make help            # daftar target; ini target default
+make up              # nyalakan postgres + qdrant di latar belakang
+make down            # matikan stack; volume data tetap ada
+make logs            # ikuti log semua service
+make ps              # status container
+make psql            # buka shell psql ke database lokal
+make migrate         # jalankan migrasi db/migrations
+make migrate-down    # mundur satu migrasi
+make migrate-version # versi skema saat ini
+make fetch-data      # unduh PDF korpus dari data/manifest.csv ke data/raw
+make ingest          # jalankan pipeline ingest untuk semua PDF di data/raw
+make test            # go test ./... + pytest
+make lint            # golangci-lint + ruff
+make eval-cepat      # 4 metrik deterministik lewat /api/retrieve, tanpa LLM
+make eval-penuh      # eval-cepat + 4 metrik berbasis jawaban lewat /api/chat
+make dev-frontend    # next dev
 ```
 
-Sebelum menyatakan tugas selesai: jalankan `make lint` dan `make test`, dan pastikan keduanya lulus.
+`test` dan `lint` masing-masing terbagi dua, `test-go`/`test-py` dan `lint-go`/`lint-py`, supaya satu sisi bisa dijalankan sendiri saat mengerjakan satu bahasa saja. Yang wajib lulus sebelum menyatakan tugas selesai tetap `make lint` dan `make test` yang utuh.
+
+Backend Go belum ada di `make up` karena kodenya belum ditulis. Server embedding sengaja tidak pernah ikut — lihat catatan RAM di bawah.
+
+**Target yang belum ada implementasinya sengaja GAGAL dengan exit 2**, bukan lolos diam-diam. Hari ini itu berlaku untuk `test`, `lint`, `ingest`, `eval-cepat`, `eval-penuh`, dan `dev-frontend`, masing-masing dengan pesan `GAGAL: <file> belum ada`. Target yang hijau padahal tidak menguji apa pun lebih berbahaya daripada target yang merah. Jangan "memperbaiki" ini dengan membuatnya lolos; pengecekannya memakai `$(wildcard ...)` sehingga tiap target menyala sendiri begitu file yang dicari muncul.
+
+**Resep di `Makefile` ditulis satu perintah per baris, tanpa builtin shell** — tanpa `if`, `&&`, pipe, glob, atau substitusi. GNU Make memakai `cmd.exe` di Windows ketika `sh.exe` tidak ada di PATH, dan `/bin/sh` di tempat lain; satu perintah per baris jalan di keduanya. Pengecekan keberadaan file dilakukan dengan `$(wildcard ...)` milik Make, bukan `test`/`if` milik shell, dengan alasan yang sama.
+
+**`make migrate` jalan lewat service compose `migrate` di profile `tools`**, bukan `docker run` langsung. Path container dan URL database ditulis di `docker-compose.yml`, bukan sebagai argumen `make`, supaya Git Bash tidak mengubah `-path=/migrations` menjadi path Windows. Profile `tools` membuatnya tidak ikut menyala saat `make up` — ini perkakas sekali-jalan, bukan layanan. Untuk menarget Neon, override `MIGRATE_DATABASE_URL`.
+
+**GNU Make tidak terpasang bawaan di Windows.** Pasang `ezwinports.make` (`winget install ezwinports.make`), bukan `GnuWin32.Make` yang masih versi 3.81 dari 2006.
+
+Sebelum menyatakan tugas selesai: jalankan `make lint` dan `make test`, dan pastikan keduanya lulus. Selama `backend/` dan proyek Python belum ada, keduanya memang gagal — laporkan apa adanya, jangan membuatnya lolos dan jangan mengklaim lulus.
 
 **Catatan RAM.** Laptop pengembangan punya RAM 8 GB, tetapi terbagi **dua kantong terpisah**, bukan satu kolam 8 GB:
 
@@ -99,7 +122,7 @@ Dengan 3,7 GB, Postgres + Qdrant + bge-m3 **tidak muat bersamaan**. `make ingest
 
 2. **Format sitasi** di output LLM: `[[pasal:<pasal_id>]]`, misalnya `[[pasal:uu-27-2026-p156-a2]]`. Backend mem-parse format ini dan hanya mengizinkan `pasal_id` yang ada di konteks retrieval. Sitasi ke id di luar konteks dibuang dan dicatat sebagai error. **Ini invarian yang ditegakkan kode dan diuji di unit test, bukan metrik evaluasi.**
 
-3. **Tolak bila tidak ada dasar.** Bila skor retrieval tertinggi di bawah ambang (`RETRIEVAL_MIN_SCORE`), jawab bahwa aturannya tidak ditemukan. Jangan biarkan LLM menjawab dari pengetahuannya sendiri.
+3. **Tolak bila tidak ada dasar.** Bila tidak ada kandidat yang melampaui ambang jalurnya masing-masing (`RETRIEVAL_MIN_SCORE_VECTOR` untuk cosine Qdrant, `RETRIEVAL_MIN_SCORE_BM25` untuk `ts_rank` Postgres), jawab bahwa aturannya tidak ditemukan. Jangan biarkan LLM menjawab dari pengetahuannya sendiri.
 
    **Ambang dipasang pada skor mentah per jalur** (cosine Qdrant dan `ts_rank` Postgres), **bukan pada skor RRF**. Skor RRF adalah `1/(k+rank)` — hit teratas nilainya sama saja entah cocok sempurna atau sampah, jadi tidak bisa mendeteksi ketiadaan pasal relevan. Ambangnya dikalibrasi dengan subset terpisah, bukan dengan 15 pertanyaan di luar cakupan yang dipakai menilai; menyetel ambang ke test set adalah bentuk lain dari mengubah test set untuk menaikkan skor.
 
