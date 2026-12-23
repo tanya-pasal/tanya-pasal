@@ -9,13 +9,14 @@ CALIBRATION_DIR = TESTSET_DIR.parent / "calibration"
 
 def test_testset_repo_terbaca_dan_mencakup_semua_kategori() -> None:
     butir = muat_testset(TESTSET_DIR)
-    assert len(butir) >= 25
+    assert len(butir) >= 100
     assert {b.kategori for b in butir} == {
         "biasa",
         "rujukan_silang",
         "dicabut",
         "di_luar_cakupan",
     }
+    assert len({b.pertanyaan for b in butir}) == len(butir)
     for b in butir:
         assert b.pertanyaan.strip()
         assert b.jawaban_acuan.strip()
