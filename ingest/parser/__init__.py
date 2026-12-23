@@ -16,11 +16,19 @@ from ingest.parser.pemecah import (
     pecah_dokumen,
     pisahkan_penjelasan,
 )
+from ingest.parser.perubahan import (
+    ItemPerubahan,
+    KlasterKetenagakerjaan,
+    pecah_klaster_ketenagakerjaan,
+    potong_klaster_ketenagakerjaan,
+)
 
 __all__ = [
     "BADAN_SAH",
     "SUFFIX_SAH",
     "Ayat",
+    "ItemPerubahan",
+    "KlasterKetenagakerjaan",
     "Pasal",
     "RincianPasalId",
     "Rujukan",
@@ -28,7 +36,9 @@ __all__ = [
     "ekstrak_rujukan",
     "normalisasi_teks",
     "pecah_dokumen",
+    "pecah_klaster_ketenagakerjaan",
     "pisahkan_penjelasan",
+    "potong_klaster_ketenagakerjaan",
     "urai_pasal_id",
     "validasi_pasal_id",
 ]
