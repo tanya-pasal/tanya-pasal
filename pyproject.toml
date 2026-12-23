@@ -16,7 +16,7 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["ingest"]
+testpaths = ["ingest", "eval"]
 pythonpath = ["."]
 
 [tool.ruff]
