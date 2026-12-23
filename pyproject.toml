@@ -3,7 +3,11 @@ name = "tanya-pasal"
 version = "0.1.0"
 description = "Asisten tanya-jawab RAG untuk peraturan ketenagakerjaan Indonesia dengan sitasi pasal."
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "httpx>=0.29.0",
+    "psycopg[binary]>=3.3.10",
+    "qdrant-client>=1.21.0",
+]
 
 [dependency-groups]
 dev = [
