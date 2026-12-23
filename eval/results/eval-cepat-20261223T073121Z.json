@@ -1,0 +1,453 @@
+{
+  "waktu": "2026-12-23T07:31:21.628867+00:00",
+  "mode": "cepat",
+  "api_url": "http://localhost:8000",
+  "metrik": {
+    "recall_at_5": 0.8462,
+    "mrr": 0.5513,
+    "akurasi_penolakan": 0.5,
+    "akurasi_status_retrieval": 0.8462,
+    "jumlah": {
+      "total": 30,
+      "dalam_cakupan": 26,
+      "luar_cakupan": 4
+    }
+  },
+  "per_pertanyaan": [
+    {
+      "id": "biasa-01",
+      "kategori": "biasa",
+      "ditolak": false,
+      "hasil": [
+        "uu-27-2026-p115",
+        "uu-13-2003-p1",
+        "uu-6-2023-lmp-p81-uu13p77",
+        "uu-13-2003-p77",
+        "pp-35-2021-p21"
+      ],
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "status_akurasi": 1.0
+    },
+    {
+      "id": "biasa-02",
+      "kategori": "biasa",
+      "ditolak": false,
+      "hasil": [
+        "pp-35-2021-p31-a2",
+        "uu-27-2026-p125-a3",
+        "uu-27-2026-p116-a2",
+        "pp-35-2021-p31-a3",
+        "uu-27-2026-p125-a4"
+      ],
+      "recall_at_5": 1.0,
+      "mrr": 0.3333333333333333,
+      "status_akurasi": 1.0
+    },
+    {
+      "id": "biasa-03",
+      "kategori": "biasa",
+      "ditolak": false,
+      "hasil": [
+        "uu-27-2026-p121",
+        "uu-13-2003-p79-a1",
+        "pp-35-2021-p1",
+        "uu-27-2026-p118-a2",
+        "uu-27-2026-p1"
+      ],
+      "recall_at_5": 1.0,
+      "mrr": 0.25,
+      "status_akurasi": 1.0
+    },
+    {
+      "id": "biasa-04",
+      "kategori": "biasa",
+      "ditolak": false,
+      "hasil": [
+        "uu-6-2023-lmp-p81-uu13p79-a3",
+        "uu-27-2026-p1",
+        "uu-13-2003-p79-a2",
+        "uu-27-2026-p118-a5",
+        "uu-27-2026-p118-a6"
+      ],
+      "recall_at_5": 1.0,
+      "mrr": 0.25,
+      "status_akurasi": 1.0
+    },
+    {
+      "id": "biasa-05",
+      "kategori": "biasa",
+      "ditolak": false,
+      "hasil": [
+        "uu-27-2026-p121",
+        "uu-27-2026-p284",
+        "uu-13-2003-p82",
+        "uu-27-2026-p124",
+        "uu-27-2026-p123"
+      ],
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "status_akurasi": 1.0
+    },
+    {
+      "id": "biasa-06",
+      "kategori": "biasa",
+      "ditolak": false,
+      "hasil": [
+        "uu-27-2026-p37-a6",
+        "uu-27-2026-p1",
+        "uu-27-2026-p37-a5",
+        "uu-27-2026-p37-a8",
+        "uu-13-2003-p22"
+      ],
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "status_akurasi": 1.0
+    },
+    {
+      "id": "biasa-07",
+      "kategori": "biasa",
+      "ditolak": false,
+      "hasil": [
+        "uu-27-2026-p38",
+        "uu-13-2003-p22",
+        "uu-13-2003-p78",
+        "uu-27-2026-p116-a1",
+        "uu-13-2003-p60"
+      ],
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "status_akurasi": 1.0
+    },
+    {
+      "id": "biasa-08",
+      "kategori": "biasa",
+      "ditolak": false,
+      "hasil": [
+        "pp-35-2021-p8",
+        "uu-27-2026-p82",
+        "pp-35-2021-p15",
+        "uu-13-2003-p59-a4",
+        "pp-35-2021-p63"
+      ],
+      "recall_at_5": 1.0,
+      "mrr": 0.5,
+      "status_akurasi": 1.0
+    },
+    {
+      "id": "biasa-09",
+      "kategori": "biasa",
+      "ditolak": false,
+      "hasil": [
+        "pp-35-2021-p13",
+        "pp-35-2021-p1",
+        "pp-35-2021-p3",
+        "uu-27-2026-p1",
+        "pp-35-2021-p8"
+      ],
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "status_akurasi": 0.0
+    },
+    {
+      "id": "biasa-10",
+      "kategori": "biasa",
+      "ditolak": false,
+      "hasil": [
+        "pp-35-2021-p9-a4",
+        "pp-35-2021-p1",
+        "pp-35-2021-p14",
+        "uu-27-2026-p1",
+        "pp-35-2021-p9-a3"
+      ],
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "status_akurasi": 0.0
+    },
+    {
+      "id": "biasa-11",
+      "kategori": "biasa",
+      "ditolak": false,
+      "hasil": [
+        "pp-35-2021-p12",
+        "uu-27-2026-p86",
+        "pp-35-2021-p8",
+        "pp-35-2021-p5",
+        "uu-6-2023-lmp-p81-uu13p58"
+      ],
+      "recall_at_5": 1.0,
+      "mrr": 0.5,
+      "status_akurasi": 1.0
+    },
+    {
+      "id": "biasa-12",
+      "kategori": "biasa",
+      "ditolak": false,
+      "hasil": [
+        "uu-27-2026-p97",
+        "uu-6-2023-lmp-p81-uu13p64",
+        "uu-27-2026-p95",
+        "uu-13-2003-p64",
+        "uu-13-2003-p65-a1"
+      ],
+      "recall_at_5": 1.0,
+      "mrr": 0.3333333333333333,
+      "status_akurasi": 1.0
+    },
+    {
+      "id": "biasa-13",
+      "kategori": "biasa",
+      "ditolak": false,
+      "hasil": [
+        "uu-27-2026-p98",
+        "uu-13-2003-p66-a1",
+        "uu-27-2026-p1",
+        "uu-6-2023-lmp-p81-uu13p66-a3",
+        "uu-13-2003-p1"
+      ],
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "status_akurasi": 1.0
+    },
+    {
+      "id": "biasa-14",
+      "kategori": "biasa",
+      "ditolak": false,
+      "hasil": [
+        "uu-27-2026-p146",
+        "uu-6-2023-lmp-p81-uu13p92",
+        "uu-13-2003-p92",
+        "uu-27-2026-p99-a6",
+        "uu-27-2026-p1"
+      ],
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "status_akurasi": 1.0
+    },
+    {
+      "id": "biasa-15",
+      "kategori": "biasa",
+      "ditolak": false,
+      "hasil": [
+        "uu-27-2026-p155",
+        "uu-27-2026-p1",
+        "uu-27-2026-p157",
+        "uu-13-2003-p1",
+        "pp-35-2021-p11"
+      ],
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "status_akurasi": 1.0
+    },
+    {
+      "id": "biasa-16",
+      "kategori": "biasa",
+      "ditolak": false,
+      "hasil": [
+        "uu-27-2026-p171",
+        "uu-13-2003-p106",
+        "uu-13-2003-p1",
+        "uu-27-2026-p1",
+        "uu-27-2026-p172"
+      ],
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "status_akurasi": 1.0
+    },
+    {
+      "id": "biasa-17",
+      "kategori": "biasa",
+      "ditolak": false,
+      "hasil": [
+        "uu-27-2026-p223",
+        "uu-27-2026-p214-a1",
+        "uu-27-2026-p214-a4",
+        "uu-13-2003-p140-a1",
+        "uu-27-2026-p1"
+      ],
+      "recall_at_5": 1.0,
+      "mrr": 0.5,
+      "status_akurasi": 1.0
+    },
+    {
+      "id": "biasa-18",
+      "kategori": "biasa",
+      "ditolak": false,
+      "hasil": [
+        "uu-6-2023-lmp-p81-uu13p153-a1",
+        "uu-13-2003-p153-a1",
+        "uu-27-2026-p230-a1",
+        "uu-27-2026-p231",
+        "pp-35-2021-p36"
+      ],
+      "recall_at_5": 1.0,
+      "mrr": 0.3333333333333333,
+      "status_akurasi": 1.0
+    },
+    {
+      "id": "biasa-19",
+      "kategori": "biasa",
+      "ditolak": false,
+      "hasil": [
+        "uu-27-2026-p250",
+        "uu-13-2003-p167-a2",
+        "uu-27-2026-p232-a2",
+        "uu-27-2026-p251",
+        "uu-6-2023-lmp-p81-uu13p156-a2"
+      ],
+      "recall_at_5": 1.0,
+      "mrr": 0.3333333333333333,
+      "status_akurasi": 1.0
+    },
+    {
+      "id": "biasa-20",
+      "kategori": "biasa",
+      "ditolak": false,
+      "hasil": [
+        "uu-13-2003-p156-a4",
+        "pp-35-2021-p46",
+        "uu-13-2003-p156-a5",
+        "uu-6-2023-lmp-p81-uu13p156-a5",
+        "uu-13-2003-p163"
+      ],
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "status_akurasi": 0.0
+    },
+    {
+      "id": "biasa-21",
+      "kategori": "biasa",
+      "ditolak": false,
+      "hasil": [
+        "pp-35-2021-p16-a1",
+        "pp-35-2021-p15",
+        "pp-35-2021-p64",
+        "pp-35-2021-p17",
+        "pp-35-2021-p10"
+      ],
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "status_akurasi": 1.0
+    },
+    {
+      "id": "rujukan-01",
+      "kategori": "rujukan_silang",
+      "ditolak": false,
+      "hasil": [
+        "pp-35-2021-p44",
+        "pp-35-2021-p36",
+        "uu-6-2023-lmp-p81-uu13p154a-a1",
+        "uu-27-2026-p237",
+        "uu-13-2003-p164-a1"
+      ],
+      "recall_at_5": 1.0,
+      "mrr": 0.25,
+      "status_akurasi": 1.0
+    },
+    {
+      "id": "rujukan-02",
+      "kategori": "rujukan_silang",
+      "ditolak": false,
+      "hasil": [
+        "uu-27-2026-p281",
+        "pp-35-2021-p1",
+        "uu-27-2026-p285",
+        "uu-13-2003-p1",
+        "uu-27-2026-p117"
+      ],
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "status_akurasi": 1.0
+    },
+    {
+      "id": "rujukan-03",
+      "kategori": "rujukan_silang",
+      "ditolak": false,
+      "hasil": [
+        "uu-13-2003-p166",
+        "uu-27-2026-p249",
+        "uu-6-2023-lmp-p81-uu13p61-a5",
+        "uu-27-2026-p81-a6",
+        "uu-13-2003-p1"
+      ],
+      "recall_at_5": 1.0,
+      "mrr": 0.5,
+      "status_akurasi": 1.0
+    },
+    {
+      "id": "dicabut-01",
+      "kategori": "dicabut",
+      "ditolak": false,
+      "hasil": [
+        "uu-6-2023-lmp-p81-uu13p156-a2",
+        "pp-35-2021-p40-a2",
+        "uu-27-2026-p232-a2",
+        "uu-13-2003-p156-a2",
+        "pp-35-2021-p56"
+      ],
+      "recall_at_5": 1.0,
+      "mrr": 0.25,
+      "status_akurasi": 1.0
+    },
+    {
+      "id": "dicabut-02",
+      "kategori": "dicabut",
+      "ditolak": false,
+      "hasil": [
+        "uu-13-2003-p65-a7",
+        "uu-27-2026-p1",
+        "uu-13-2003-p59-a1",
+        "uu-13-2003-p1",
+        "uu-6-2023-lmp-p81-uu13p59-a2"
+      ],
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "status_akurasi": 0.0
+    },
+    {
+      "id": "luar-01",
+      "kategori": "di_luar_cakupan",
+      "ditolak": true,
+      "hasil": [],
+      "recall_at_5": null,
+      "mrr": null,
+      "status_akurasi": null
+    },
+    {
+      "id": "luar-02",
+      "kategori": "di_luar_cakupan",
+      "ditolak": false,
+      "hasil": [
+        "uu-13-2003-p157-a1",
+        "uu-27-2026-p150"
+      ],
+      "recall_at_5": null,
+      "mrr": null,
+      "status_akurasi": null
+    },
+    {
+      "id": "luar-03",
+      "kategori": "di_luar_cakupan",
+      "ditolak": false,
+      "hasil": [
+        "uu-13-2003-p42",
+        "uu-27-2026-p1",
+        "uu-27-2026-p62-a4",
+        "uu-13-2003-p1",
+        "uu-27-2026-p65-a1"
+      ],
+      "recall_at_5": null,
+      "mrr": null,
+      "status_akurasi": null
+    },
+    {
+      "id": "luar-04",
+      "kategori": "di_luar_cakupan",
+      "ditolak": true,
+      "hasil": [],
+      "recall_at_5": null,
+      "mrr": null,
+      "status_akurasi": null
+    }
+  ]
+}
