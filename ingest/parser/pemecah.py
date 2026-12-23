@@ -97,9 +97,14 @@ def _header_halaman(baris: str) -> bool:
     return _terlihat_nomor_halaman(baris)
 
 
+def _inti_baris(baris: str) -> str:
+    """Rangkaian alfanumerik huruf kecil sebuah baris, untuk membandingkan catchword."""
+    return re.sub(r"[^0-9a-z]", "", baris.lower())
+
+
 def _buang_perkakas_halaman(teks: str) -> str:
     """Buang kepala halaman, footer, nomor halaman, dan catchword per halaman."""
-    halaman_halaman: list[str] = []
+    halaman_halaman: list[list[str]] = []
     for halaman in teks.split("\f"):
         baris = halaman.split("\n")
         # Buang baris SK No... yang menjadi footer semua halaman UU 27/2026.
@@ -129,8 +134,27 @@ def _buang_perkakas_halaman(teks: str) -> str:
                     baris[i] = ""
                 else:
                     break
-        halaman_halaman.append("\n".join(baris))
-    return "\n".join(halaman_halaman)
+        halaman_halaman.append(baris)
+
+    # Catchword yang titiknya hilang oleh OCR tidak tertangkap aturan di atas.
+    # Baris terakhir halaman yang menjadi awalan baris pertama halaman
+    # berikutnya adalah catchword; kalimat yang wajar hanya bersambung, tidak
+    # mengulang awalannya. Baris berakhiran tanda hubung dilewati karena itu
+    # kata terpotong yang wajar, bukan catchword.
+    for i in range(len(halaman_halaman) - 1):
+        kiri, kanan = halaman_halaman[i], halaman_halaman[i + 1]
+        idx_kiri = next((j for j in range(len(kiri) - 1, -1, -1) if kiri[j].strip()), None)
+        idx_kanan = next((j for j in range(len(kanan)) if kanan[j].strip()), None)
+        if idx_kiri is None or idx_kanan is None or kiri[idx_kiri].rstrip().endswith("-"):
+            continue
+        # Bandingkan setelah normalisasi supaya "(71 Ketentuan" yang
+        # sebenarnya "(7) Ketentuan" tetap cocok dengan catchword "(7) ...".
+        inti = _inti_baris(normalisasi_teks(kiri[idx_kiri]))
+        inti_kanan = _inti_baris(normalisasi_teks(kanan[idx_kanan]))
+        if 4 <= len(inti) <= 100 and (inti_kanan == inti or inti_kanan.startswith(inti)):
+            kiri[idx_kiri] = ""
+
+    return "\n".join("\n".join(h) for h in halaman_halaman)
 
 
 def _baris_berisi(teks: str) -> list[tuple[int, str]]:
@@ -210,7 +234,12 @@ def _gabung_paragraf(baris_isi: list[str]) -> list[str]:
     paragraf: list[str] = []
     sekarang = ""
     for baris in baris_isi:
-        if _AYAT_AWAL.match(baris) or _ITEM_HURUF.match(baris) or _ITEM_ANGKA.match(baris):
+        awal_ayat = bool(_AYAT_AWAL.match(baris))
+        # "(1)" di awal baris yang melanjutkan frasa "pada ayat" adalah
+        # rujukan yang terpotong pembungkus baris, bukan penanda ayat baru.
+        if awal_ayat and re.search(r"\bayat$", sekarang.rstrip()):
+            awal_ayat = False
+        if awal_ayat or _ITEM_HURUF.match(baris) or _ITEM_ANGKA.match(baris):
             if sekarang:
                 paragraf.append(sekarang.strip())
             sekarang = baris

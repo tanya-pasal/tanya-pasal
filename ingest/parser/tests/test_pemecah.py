@@ -9,6 +9,7 @@ import pytest
 from ingest.parser.pemecah import (
     Ayat,
     Rujukan,
+    _buang_perkakas_halaman,
     ekstrak_rujukan,
     pecah_dokumen,
     pisahkan_penjelasan,
@@ -193,6 +194,63 @@ def test_heading_pasal_dengan_teks_di_baris_yang_sama() -> None:
 )
 def test_ekstrak_rujukan(teks: str, harapan: tuple[Rujukan, ...]) -> None:
     assert tuple(ekstrak_rujukan(teks)) == harapan
+
+
+@pytest.mark.parametrize(
+    ("halaman_1", "halaman_2", "terbuang"),
+    [
+        # Catchword tanpa titik: nomor item + awalan pasal yang dihapus.
+        ("Pasal 1\n(1) Isi.\n37. Pasal 96", "37 Pasal 96 dihapus.", True),
+        # Catchword nomor ayat yang titik dan tanda kurungnya rusak OCR.
+        ("(1) Isi.\n(3) Maksimum .", "(3) Maksimum Upah\nditetapkan.", True),
+        # Catchword berakhiran titik yang nomornya juga rusak OCR.
+        (
+            "(1) Isi.\n(3) Maksimum",
+            "(3) Maksimum Upah\nditetapkan.",
+            True,
+        ),
+        # Heading pasal yang diulang identik di puncak halaman berikutnya.
+        (
+            "Pasal 1\n(1) Isi.\nPasal 191A",
+            "Pasal 191A\n(2) Lanjut.",
+            True,
+        ),
+        # Catchword OCR \"Pasal 9OA\" cocok dengan heading \"Pasal 90A\"
+        # setelah normalisasi.
+        ("Pasal 1\n(1) Isi.\nPasal 9OA", "Pasal 90A\nteks.", True),
+        # Kata pendek (< 4 karakter) bukan catchword.
+        ("Kalimat awal\ndan", "dan seterusnya.", False),
+        # Sambungan kalimat biasa tidak dihapus.
+        ("Kalimat awal\nbagian ini", "peraturan pemerintah mengatur.", False),
+        # Kata terpotong tanda hubung adalah sambungan wajar, bukan catchword.
+        ("Kalimat awal\nUndang-", "Undang Nomor 13 Tahun 2003.", False),
+    ],
+)
+def test_catchword_tanpa_titik_dan_guards(halaman_1: str, halaman_2: str, terbuang: bool) -> None:
+    hasil = _buang_perkakas_halaman(f"{halaman_1}\f{halaman_2}")
+    baris = hasil.split("\n")
+    idx_kiri = len(halaman_1.split("\n")) - 1
+    assert (baris[idx_kiri] == "") is terbuang
+    assert "\n".join(baris[idx_kiri + 1 :]) == halaman_2
+
+
+def test_ayat_lanjutan_frasa_pada_ayat_tidak_memecah_ayat() -> None:
+    dokumen = _dokumen_pasal(
+        [
+            "(1) Upah minimum ditetapkan gubernur.",
+            "(2) Penetapan Upah minimum kabupaten/kota dilakukan",
+            "dalam hal hasil penghitungan lebih tinggi.",
+            "(3) Upah minimum sebagaimana dimaksud pada ayat",
+            "(2) dan ayat (1) ditetapkan berdasarkan kondisi",
+            "ekonomi dan Ketenagakerjaan.",
+            "(4) Kondisi ekonomi sebagaimana dimaksud pada ayat",
+            "(2) menggunakan data statistik.",
+        ]
+    )
+    pasal = pecah_dokumen(dokumen)[0]
+    assert [a.nomor for a in pasal.ayat] == [1, 2, 3, 4]
+    assert "ayat (2) dan ayat (1) ditetapkan" in pasal.ayat[2].teks
+    assert "ayat (2) menggunakan data statistik" in pasal.ayat[3].teks
 
 
 def test_golden_uu27_2026_lengkap_313_pasal() -> None:
