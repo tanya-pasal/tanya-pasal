@@ -6,7 +6,7 @@ Asisten tanya-jawab berbasis RAG untuk peraturan ketenagakerjaan Indonesia. Seti
 
 ## Status
 
-Tahap awal: spesifikasi, skema database, stack lokal, dan perkakas build sudah tersedia; pipeline ingest, backend, frontend, dan harness evaluasi sedang dibangun. Spesifikasi lengkap ada di [docs/PRD.md](docs/PRD.md).
+Tahap awal: pipeline ingest, backend Go, dan frontend Next.js sudah tersedia; harness evaluasi mode penuh masih dilengkapi. Spesifikasi lengkap ada di [docs/PRD.md](docs/PRD.md).
 
 ## Cakupan korpus
 
@@ -42,6 +42,15 @@ make down            # matikan stack; volume data tetap ada
 ```
 
 Target yang belum punya implementasi sengaja gagal dengan exit 2 dan pesan `GAGAL: <file> belum ada` — selama kode belum ada, `make test`, `make lint`, `make ingest`, `make eval-cepat`, `make eval-penuh`, dan `make dev-frontend` memang merah. Konfigurasi menyalin `.env.example` ke `.env` terlebih dahulu.
+
+Menjalankan frontend:
+
+```sh
+make install-frontend   # npm ci untuk frontend
+make dev-frontend       # Next.js di http://localhost:3000
+```
+
+Frontend memanggil `/api/*` di origin yang sama dan Next.js memproksikannya ke `BACKEND_URL` (default `http://127.0.0.1:8000`), jadi tidak perlu konfigurasi CORS di backend. Panel teks pasal dan chip sitasi menampilkan status pasal (`berlaku`, `berlaku_bersyarat`, `dicabut`) secara visual; klik chip untuk membaca teks aslinya.
 
 Panduan kerja untuk kontributor dan agen AI ada di [AGENTS.md](AGENTS.md).
 

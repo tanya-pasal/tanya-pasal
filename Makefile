@@ -18,7 +18,7 @@ GOLANGCI_LINT_VERSION ?= v2.16.0
 
 .PHONY: help up down logs ps psql migrate migrate-down migrate-version \
 	    fetch-data ingest test test-go test-py lint lint-go lint-py \
-	    eval-cepat eval-penuh dev-frontend
+	    lint-frontend eval-cepat eval-penuh dev-frontend install-frontend
 
 help:
 	@echo tanya-pasal - daftar target:
@@ -33,9 +33,11 @@ help:
 	@echo fetch-data: unduh PDF korpus dari data/manifest.csv ke data/raw
 	@echo ingest: jalankan pipeline ingest untuk semua PDF di data/raw
 	@echo test: go test dan pytest
-	@echo lint: golangci-lint dan ruff
+	@echo lint: golangci-lint, ruff, dan typecheck frontend
+	@echo lint-frontend: tsc --noEmit untuk frontend
 	@echo eval-cepat: 4 metrik deterministik lewat /api/retrieve, tanpa LLM
 	@echo eval-penuh: eval-cepat plus 4 metrik berbasis jawaban lewat /api/chat
+	@echo install-frontend: pasang dependency frontend dari package-lock.json
 	@echo dev-frontend: jalankan next dev
 
 # --- stack lokal -----------------------------------------------------------
@@ -109,7 +111,7 @@ endif
 
 # --- lint ------------------------------------------------------------------
 
-lint: lint-go lint-py
+lint: lint-go lint-py lint-frontend
 
 ifeq ($(wildcard backend/go.mod),)
 lint-go:
@@ -128,6 +130,15 @@ else
 lint-py:
 	$(UV) run ruff check .
 	$(UV) run ruff format --check .
+endif
+
+ifeq ($(wildcard frontend/package.json),)
+lint-frontend:
+	@echo GAGAL: frontend/package.json belum ada. Target ini aktif setelah frontend dibuat.
+	@exit 2
+else
+lint-frontend:
+	npm --prefix frontend run typecheck
 endif
 
 # --- evaluasi --------------------------------------------------------------
@@ -149,10 +160,15 @@ endif
 # --- frontend --------------------------------------------------------------
 
 ifeq ($(wildcard frontend/package.json),)
+install-frontend:
+	@echo GAGAL: frontend/package.json belum ada. Target ini aktif setelah frontend dibuat.
+	@exit 2
 dev-frontend:
 	@echo GAGAL: frontend/package.json belum ada. Target ini aktif setelah frontend dibuat.
 	@exit 2
 else
+install-frontend:
+	npm --prefix frontend ci
 dev-frontend:
 	npm --prefix frontend run dev
 endif
