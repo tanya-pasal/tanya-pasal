@@ -40,3 +40,23 @@ jobs:
         run: make lint-py
       - if: steps.deteksi.outputs.ada == 'true'
         run: make test-py
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Deteksi frontend
+        id: deteksi
+        run: if [ -f frontend/package.json ]; then echo "ada=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.deteksi.outputs.ada == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - if: steps.deteksi.outputs.ada == 'true'
+        run: npm ci --prefix frontend
+      - if: steps.deteksi.outputs.ada == 'true'
+        run: make lint-frontend
+      - if: steps.deteksi.outputs.ada == 'true'
+        run: npm --prefix frontend run build
