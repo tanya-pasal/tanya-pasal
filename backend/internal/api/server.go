@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/uca-spider/tanya-pasal/backend/internal/model"
+	"github.com/uca-spider/tanya-pasal/backend/internal/query"
 	"github.com/uca-spider/tanya-pasal/backend/internal/retrieval"
 )
 
@@ -24,15 +25,27 @@ type LayananRetrieval interface {
 	Ambil(ctx context.Context, query string, finalK int) (model.HasilRetrieval, error)
 }
 
+// LayananPasal adalah kontrak pengambilan teks pasal untuk panel sitasi.
+type LayananPasal interface {
+	AmbilPasal(ctx context.Context, id string) (model.PasalLengkap, error)
+}
+
 // Deps adalah dependensi handler HTTP.
 type Deps struct {
-	Retrieval LayananRetrieval
-	Logger    *slog.Logger
+	Retrieval             LayananRetrieval
+	Pasal                 LayananPasal
+	Chat                  query.LayananChat
+	RateLimitChatPerMenit int
+	RateLimitChatBurst    int
+	Logger                *slog.Logger
 }
 
 type handler struct {
-	retrieval LayananRetrieval
-	logger    *slog.Logger
+	retrieval    LayananRetrieval
+	layananPasal LayananPasal
+	layananChat  query.LayananChat
+	limiter      *rateLimiter
+	logger       *slog.Logger
 }
 
 type retrieveRequest struct {
@@ -60,15 +73,31 @@ type errorResponse struct {
 	Error string `json:"error"`
 }
 
-// NewHandler membuat router HTTP dengan endpoint POST /api/retrieve.
+// NewHandler membuat router HTTP untuk ketiga endpoint API.
 func NewHandler(deps Deps) http.Handler {
 	logger := deps.Logger
 	if logger == nil {
 		logger = slog.Default()
 	}
-	h := &handler{retrieval: deps.Retrieval, logger: logger}
+	perMenit := deps.RateLimitChatPerMenit
+	if perMenit <= 0 {
+		perMenit = 10
+	}
+	burst := deps.RateLimitChatBurst
+	if burst <= 0 {
+		burst = 3
+	}
+	h := &handler{
+		retrieval:    deps.Retrieval,
+		layananPasal: deps.Pasal,
+		layananChat:  deps.Chat,
+		limiter:      newRateLimiter(perMenit, burst),
+		logger:       logger,
+	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /api/retrieve", h.retrieve)
+	mux.HandleFunc("GET /api/pasal/{id}", h.pasal)
+	mux.HandleFunc("POST /api/chat", h.limiter.bungkus(h.chat))
 	return mux
 }
 

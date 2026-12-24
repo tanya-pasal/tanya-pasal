@@ -33,3 +33,48 @@ type HasilRetrieval struct {
 	AlasanTolak string
 	Hasil       []HasilPeringkat
 }
+
+// Peraturan adalah metadata peraturan induk sebuah pasal.
+type Peraturan struct {
+	ID                 string
+	Jenis              string
+	Nomor              int
+	Tahun              int
+	Judul              string
+	Status             string
+	TanggalDiundangkan string
+	SumberLN           string
+	URLSumber          string
+}
+
+// PasalLengkap adalah satu pasal beserta metadata peraturan induknya.
+// Nilai kosong pada field opsional berarti kolomnya NULL di database.
+type PasalLengkap struct {
+	ID          string
+	PeraturanID string
+	IndukID     string
+	Bab         string
+	Bagian      string
+	NomorPasal  string
+	NomorAyat   int
+	Huruf       string
+	Teks        string
+	Status      string
+	Dirujuk     []string
+	Peraturan   Peraturan
+}
+
+// CatatanChat adalah satu baris log pertanyaan pengguna.
+type CatatanChat struct {
+	Pertanyaan string
+	ChunkIDs   []string
+	Jawaban    string
+	LatensiMS  int
+}
+
+// HasilChat adalah keluaran satu permintaan chat setelah pemrosesan selesai.
+type HasilChat struct {
+	Teks     string
+	PasalIDs []string
+	Ditolak  bool
+}

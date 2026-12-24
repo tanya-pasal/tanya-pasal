@@ -17,7 +17,10 @@ import (
 
 	"github.com/uca-spider/tanya-pasal/backend/internal/api"
 	"github.com/uca-spider/tanya-pasal/backend/internal/config"
+	"github.com/uca-spider/tanya-pasal/backend/internal/llm"
+	"github.com/uca-spider/tanya-pasal/backend/internal/query"
 	"github.com/uca-spider/tanya-pasal/backend/internal/retrieval"
+	"github.com/uca-spider/tanya-pasal/backend/internal/store"
 )
 
 func main() {
@@ -86,9 +89,35 @@ func run() error {
 		return fmt.Errorf("layanan retrieval: %w", err)
 	}
 
+	toko, err := store.New(pool)
+	if err != nil {
+		return fmt.Errorf("store postgres: %w", err)
+	}
+	var generator llm.Generator
+	if cfg.LLMAPIKey != "" {
+		gemini, errGemini := llm.NewGemini(
+			ctx, cfg.LLMAPIKey, cfg.LLMModelGenerate, cfg.LLMTimeout,
+		)
+		if errGemini != nil {
+			return fmt.Errorf("klien llm: %w", errGemini)
+		}
+		generator = gemini
+	}
+	layananChat, err := query.NewLayanan(layanan, toko, generator, toko, logger)
+	if err != nil {
+		return fmt.Errorf("layanan chat: %w", err)
+	}
+
 	httpServer := &http.Server{
-		Addr:              ":" + cfg.Port,
-		Handler:           api.NewHandler(api.Deps{Retrieval: layanan, Logger: logger}),
+		Addr: ":" + cfg.Port,
+		Handler: api.NewHandler(api.Deps{
+			Retrieval:             layanan,
+			Pasal:                 toko,
+			Chat:                  layananChat,
+			RateLimitChatPerMenit: cfg.RateLimitChat,
+			RateLimitChatBurst:    cfg.RateLimitBurst,
+			Logger:                logger,
+		}),
 		ReadHeaderTimeout: 5 * time.Second,
 		IdleTimeout:       60 * time.Second,
 	}

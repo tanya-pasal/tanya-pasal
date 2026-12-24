@@ -26,6 +26,9 @@ const (
 	defaultRRFK              = 60
 	defaultMinScoreVector    = 0.50
 	defaultMinScoreBM25      = 0.05
+	defaultLLMTimeout        = 30 * time.Second
+	defaultRateLimitChat     = 10
+	defaultRateLimitBurst    = 3
 	defaultPort              = "8000"
 	defaultQdrantGRPCPort    = 6334
 	defaultQdrantHTTPPort    = 6333
@@ -49,6 +52,12 @@ type Config struct {
 	RRFK             int
 	MinScoreBM25     float64
 	MinScoreVector   float64
+	LLMAPIKey        string
+	LLMModelGenerate string
+	LLMModelJudge    string
+	LLMTimeout       time.Duration
+	RateLimitChat    int
+	RateLimitBurst   int
 }
 
 // Load membaca konfigurasi dari environment dan memvalidasinya.
@@ -59,6 +68,9 @@ func Load() (Config, error) {
 		QdrantAPIKey:     envString("QDRANT_API_KEY", ""),
 		QdrantCollection: envString("QDRANT_COLLECTION", defaultQdrantCollection),
 		EmbeddingURL:     envString("EMBEDDING_URL", defaultEmbeddingURL),
+		LLMAPIKey:        envString("LLM_API_KEY", ""),
+		LLMModelGenerate: envString("LLM_MODEL_GENERATE", ""),
+		LLMModelJudge:    envString("LLM_MODEL_JUDGE", ""),
 	}
 	if cfg.DatabaseURL == "" {
 		return Config{}, errors.New("DATABASE_URL tidak boleh kosong")
@@ -96,6 +108,21 @@ func Load() (Config, error) {
 		return Config{}, err
 	}
 	if cfg.MinScoreBM25, err = envFloat("RETRIEVAL_MIN_SCORE_BM25", defaultMinScoreBM25); err != nil {
+		return Config{}, err
+	}
+	if cfg.LLMAPIKey != "" && cfg.LLMModelGenerate == "" {
+		return Config{}, errors.New("LLM_MODEL_GENERATE wajib diisi bila LLM_API_KEY diisi")
+	}
+	if cfg.LLMAPIKey == "" && cfg.LLMModelGenerate != "" {
+		return Config{}, errors.New("LLM_API_KEY wajib diisi bila LLM_MODEL_GENERATE diisi")
+	}
+	if cfg.LLMTimeout, err = envDuration("LLM_TIMEOUT", defaultLLMTimeout); err != nil {
+		return Config{}, err
+	}
+	if cfg.RateLimitChat, err = envInt("RATE_LIMIT_CHAT_PER_MINUTE", defaultRateLimitChat, 1); err != nil {
+		return Config{}, err
+	}
+	if cfg.RateLimitBurst, err = envInt("RATE_LIMIT_CHAT_BURST", defaultRateLimitBurst, 1); err != nil {
 		return Config{}, err
 	}
 	return cfg, nil
