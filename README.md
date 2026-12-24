@@ -6,7 +6,7 @@ Asisten tanya-jawab berbasis RAG untuk peraturan ketenagakerjaan Indonesia. Seti
 
 ## Status
 
-Tahap awal: pipeline ingest, backend Go, dan frontend Next.js sudah tersedia; harness evaluasi mode penuh masih dilengkapi. Spesifikasi lengkap ada di [docs/PRD.md](docs/PRD.md).
+Tahap awal: pipeline ingest, backend Go, frontend Next.js, dan harness evaluasi (`eval-cepat` + `eval-penuh`) sudah tersedia. Spesifikasi lengkap ada di [docs/PRD.md](docs/PRD.md).
 
 ## Cakupan korpus
 
@@ -41,7 +41,7 @@ make fetch-data      # unduh PDF korpus ke data/raw
 make down            # matikan stack; volume data tetap ada
 ```
 
-Target yang belum punya implementasi sengaja gagal dengan exit 2 dan pesan `GAGAL: <file> belum ada` — selama kode belum ada, `make test`, `make lint`, `make ingest`, `make eval-cepat`, `make eval-penuh`, dan `make dev-frontend` memang merah. Konfigurasi menyalin `.env.example` ke `.env` terlebih dahulu.
+Konfigurasi menyalin `.env.example` ke `.env` terlebih dahulu.
 
 Menjalankan demo lokal:
 
@@ -53,6 +53,23 @@ make dev-frontend       # Next.js di http://localhost:3000
 ```
 
 Frontend memanggil `/api/*` di origin yang sama dan Next.js memproksikannya ke `BACKEND_URL` (default `http://127.0.0.1:8000`), jadi tidak perlu konfigurasi CORS di backend. Panel teks pasal dan chip sitasi menampilkan status pasal (`berlaku`, `berlaku_bersyarat`, `dicabut`) secara visual; klik chip untuk membaca teks aslinya.
+
+## Evaluasi
+
+Test set berisi 100 pertanyaan: 84 dalam cakupan (termasuk rujukan silang dan pasal dicabut) dan 16 di luar cakupan. `make eval-cepat` hanya mengukur retrieval lewat `/api/retrieve` tanpa LLM; `make eval-penuh` menambah 4 metrik jawaban lewat `/api/chat` dan LLM judge. Hasil lengkap tersimpan di [eval/results/eval-penuh-20261224T082041Z.json](eval/results/eval-penuh-20261224T082041Z.json).
+
+| Metrik | Mode | Hasil | Target v2 |
+| --- | --- | --- | --- |
+| Recall@5 | `eval-cepat` | 0,8333 | >= 0,85 |
+| MRR | `eval-cepat` | 0,6181 | >= 0,70 |
+| Akurasi penolakan | `eval-cepat` | 0,4375 | >= 0,90 |
+| Akurasi status retrieval | `eval-cepat` | 0,8333 | >= 0,90 |
+| Faithfulness | `eval-penuh` | 0,9851 | >= 0,90 |
+| Answer relevancy | `eval-penuh` | 0,9643 | >= 0,85 |
+| Akurasi sitasi | `eval-penuh` | 0,9673 | >= 0,90 |
+| Akurasi pernyataan status | `eval-penuh` | 0,9762 | >= 0,80 |
+
+Target di atas adalah target gate v2; angka ini adalah baseline v1 yang diukur apa adanya. Metrik `eval-penuh` hanya menjumlahkan 84 butir dalam cakupan; pertanyaan di luar cakupan sudah dinilai lewat akurasi penolakan.
 
 Panduan kerja untuk kontributor dan agen AI ada di [AGENTS.md](AGENTS.md).
 
