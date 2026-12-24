@@ -43,10 +43,12 @@ make down            # matikan stack; volume data tetap ada
 
 Target yang belum punya implementasi sengaja gagal dengan exit 2 dan pesan `GAGAL: <file> belum ada` — selama kode belum ada, `make test`, `make lint`, `make ingest`, `make eval-cepat`, `make eval-penuh`, dan `make dev-frontend` memang merah. Konfigurasi menyalin `.env.example` ke `.env` terlebih dahulu.
 
-Menjalankan frontend:
+Menjalankan demo lokal:
 
 ```sh
-make install-frontend   # npm ci untuk frontend
+make up                 # postgres + qdrant
+make dev-backend        # backend Go di http://localhost:8000
+make install-frontend   # npm ci untuk frontend (sekali saja)
 make dev-frontend       # Next.js di http://localhost:3000
 ```
 

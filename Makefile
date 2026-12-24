@@ -18,7 +18,8 @@ GOLANGCI_LINT_VERSION ?= v2.16.0
 
 .PHONY: help up down logs ps psql migrate migrate-down migrate-version \
 	    fetch-data ingest test test-go test-py lint lint-go lint-py \
-	    lint-frontend eval-cepat eval-penuh dev-frontend install-frontend
+	    lint-frontend eval-cepat eval-penuh dev-backend dev-frontend \
+	    install-frontend
 
 help:
 	@echo tanya-pasal - daftar target:
@@ -38,6 +39,7 @@ help:
 	@echo eval-cepat: 4 metrik deterministik lewat /api/retrieve, tanpa LLM
 	@echo eval-penuh: eval-cepat plus 4 metrik berbasis jawaban lewat /api/chat
 	@echo install-frontend: pasang dependency frontend dari package-lock.json
+	@echo dev-backend: jalankan backend Go di port 8000
 	@echo dev-frontend: jalankan next dev
 
 # --- stack lokal -----------------------------------------------------------
@@ -157,7 +159,16 @@ eval-penuh:
 	$(UV) run python eval/run_eval.py --mode penuh
 endif
 
-# --- frontend --------------------------------------------------------------
+# --- backend & frontend ----------------------------------------------------
+
+ifeq ($(wildcard backend/go.mod),)
+dev-backend:
+	@echo GAGAL: backend/go.mod belum ada. Target ini aktif setelah backend Go dibuat.
+	@exit 2
+else
+dev-backend:
+	go run -C backend ./cmd/server
+endif
 
 ifeq ($(wildcard frontend/package.json),)
 install-frontend:
