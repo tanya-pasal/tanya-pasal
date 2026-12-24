@@ -23,6 +23,12 @@ var envTerkait = []string{
 	"RRF_K",
 	"RETRIEVAL_MIN_SCORE_VECTOR",
 	"RETRIEVAL_MIN_SCORE_BM25",
+	"LLM_API_KEY",
+	"LLM_MODEL_GENERATE",
+	"LLM_MODEL_JUDGE",
+	"LLM_TIMEOUT",
+	"RATE_LIMIT_CHAT_PER_MINUTE",
+	"RATE_LIMIT_CHAT_BURST",
 }
 
 func kosongkanEnv(t *testing.T) {
@@ -59,6 +65,15 @@ func TestLoadDefaults(t *testing.T) {
 	if cfg.MinScoreVector != 0.50 || cfg.MinScoreBM25 != 0.05 {
 		t.Errorf("ambang = %v/%v", cfg.MinScoreVector, cfg.MinScoreBM25)
 	}
+	if cfg.LLMAPIKey != "" || cfg.LLMModelGenerate != "" || cfg.LLMModelJudge != "" {
+		t.Errorf("LLM default = %q/%q/%q, mau kosong", cfg.LLMAPIKey, cfg.LLMModelGenerate, cfg.LLMModelJudge)
+	}
+	if cfg.LLMTimeout != 30*time.Second {
+		t.Errorf("LLMTimeout = %s, mau 30s", cfg.LLMTimeout)
+	}
+	if cfg.RateLimitChat != 10 || cfg.RateLimitBurst != 3 {
+		t.Errorf("rate limit = %d/%d, mau 10/3", cfg.RateLimitChat, cfg.RateLimitBurst)
+	}
 }
 
 func TestLoadOverridesDanQdrantCloud(t *testing.T) {
@@ -72,6 +87,12 @@ func TestLoadOverridesDanQdrantCloud(t *testing.T) {
 	t.Setenv("RRF_K", "10")
 	t.Setenv("RETRIEVAL_MIN_SCORE_VECTOR", "0.6")
 	t.Setenv("RETRIEVAL_MIN_SCORE_BM25", "0.2")
+	t.Setenv("LLM_API_KEY", "rahasia-llm")
+	t.Setenv("LLM_MODEL_GENERATE", "gemini-uji")
+	t.Setenv("LLM_MODEL_JUDGE", "gemini-uji-kecil")
+	t.Setenv("LLM_TIMEOUT", "45s")
+	t.Setenv("RATE_LIMIT_CHAT_PER_MINUTE", "20")
+	t.Setenv("RATE_LIMIT_CHAT_BURST", "5")
 
 	cfg, err := Load()
 	if err != nil {
@@ -85,6 +106,13 @@ func TestLoadOverridesDanQdrantCloud(t *testing.T) {
 	}
 	if cfg.QdrantAPIKey != "rahasia" || cfg.RRFK != 10 || cfg.RetrievalFinalK != 7 {
 		t.Errorf("nilai override tidak terbaca: %+v", cfg)
+	}
+	if cfg.LLMAPIKey != "rahasia-llm" || cfg.LLMModelGenerate != "gemini-uji" ||
+		cfg.LLMModelJudge != "gemini-uji-kecil" || cfg.LLMTimeout != 45*time.Second {
+		t.Errorf("konfigurasi LLM tidak terbaca: %+v", cfg)
+	}
+	if cfg.RateLimitChat != 20 || cfg.RateLimitBurst != 5 {
+		t.Errorf("rate limit = %d/%d, mau 20/5", cfg.RateLimitChat, cfg.RateLimitBurst)
 	}
 }
 
@@ -186,6 +214,11 @@ func TestLoadMenolakEnvTidakSah(t *testing.T) {
 		{"RETRIEVAL_MIN_SCORE_VECTOR", "NaN", "berhingga"},
 		{"RETRIEVAL_MIN_SCORE_BM25", "Inf", "berhingga"},
 		{"QDRANT_URL", "bukan-url", "tidak sah"},
+		{"LLM_TIMEOUT", "0", "lebih dari nol"},
+		{"RATE_LIMIT_CHAT_PER_MINUTE", "0", "minimal 1"},
+		{"RATE_LIMIT_CHAT_BURST", "0", "minimal 1"},
+		{"LLM_API_KEY", "rahasia", "LLM_MODEL_GENERATE wajib diisi"},
+		{"LLM_MODEL_GENERATE", "gemini-uji", "LLM_API_KEY wajib diisi"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.key+"="+tt.value, func(t *testing.T) {
